@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fancy Notes App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 text-white flex flex-col">
+
+  <!-- Header -->
+  <header class="max-w-[1100px] glass rounded-full mx-auto gap-5 my-5 py-2 px-8 text-center">
+    <h1 class="text-4xl font-extrabold tracking-tight">Hi, Developers It notes web app.</h1>
+    <p class="font-medium py-1">Here you can add or delete notes📝</p>
+  </header>
+
+  <!-- Notes Container -->
+  <main class="max-w-[1100px] mx-auto my-0">
+    <div id="notesContainer" class="px-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 place-items-center"></div>
+  </main>
+
+  <!-- Floating Action Button -->
+  <button id="addNoteBtn"
+    class="fixed bottom-6 right-6 w-20 h-20 bg-white text-center text-purple-600 rounded-full shadow-lg hover:scale-110 transform transition text-4xl font-bold">
+    +
+  </button>
+
+  <!-- Modal for adding note -->
+  <div id="noteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="glass p-6 rounded-2xl w-full max-w-md text-white shadow-lg">
+      <h2 class="text-xl font-bold mb-4">Add New Note</h2>
+
+      <!-- Heading Input -->
+      <input id="noteHeading" type="text" placeholder="Note Heading"
+        class="w-full p-3 rounded-lg bg-white bg-opacity-20 text-white placeholder-gray-200 outline-none mb-3">
+
+      <!-- Info Input -->
+      <textarea id="noteInfo" rows="4" placeholder="Write details..."
+        class="w-full p-3 rounded-lg bg-white bg-opacity-20 text-white placeholder-gray-200 outline-none"></textarea>
+
+      <div class="flex justify-end gap-3 mt-4">
+        <button id="closeModal" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg">Cancel</button>
+        <button id="saveNote" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg">Save</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const notesContainer = document.getElementById("notesContainer");
+  const addNoteBtn = document.getElementById("addNoteBtn");
+  const noteModal = document.getElementById("noteModal");
+  const closeModal = document.getElementById("closeModal");
+  const saveNote = document.getElementById("saveNote");
+  const noteHeading = document.getElementById("noteHeading");
+  const noteInfo = document.getElementById("noteInfo");
+
+  let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+  function displayNotes() {
+    notesContainer.innerHTML = "";
+    notes.forEach((note, index) => {
+      const card = document.createElement("div");
+      card.className = "glass p-4 rounded-xl shadow-lg w-full transition transform hover:scale-105";
+      card.innerHTML = `
+        <h3 class="text-lg font-bold">${note.heading}</h3>
+        <p class="text-sm opacity-90 mt-1 whitespace-pre-line">${note.info}</p>
+        <button onclick="deleteNote(${index})" class="mt-3 px-4 py-2 font-bold rounded-lg text-zinc-100 bg-rose-400 text-sm">Delete</button>
+      `;
+      notesContainer.appendChild(card);
+    });
+  }
+
+  function deleteNote(index) {
+    notes.splice(index, 1);
+    localStorage.setItem("notes", JSON.stringify(notes));
+    displayNotes();
+  }
+
+  saveNote.addEventListener("click", () => {
+    const heading = noteHeading.value.trim();
+    const info = noteInfo.value.trim();
+    if (heading && info) {
+      notes.push({ heading, info });
+      localStorage.setItem("notes", JSON.stringify(notes));
+      noteHeading.value = "";
+      noteInfo.value = "";
+      noteModal.classList.add("hidden");
+      displayNotes();
+    }
+  });
+
+  addNoteBtn.addEventListener("click", () => noteModal.classList.remove("hidden"));
+  closeModal.addEventListener("click", () => noteModal.classList.add("hidden"));
+
+  displayNotes();
+</script>
+</body>
+</html>

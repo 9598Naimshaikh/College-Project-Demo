@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Marquee Cards Carousel</title>
+<style>
+  :root{
+    --bg: #0f1220;
+    --card: #171a2b;
+    --text: #e8ecff;
+    --muted: #a7b0d9;
+    --accent: #7c8cff;
+    --radius: 18px;
+    --gap: 16px;
+    --speed: 35s;         /* overall speed (smaller = faster) */
+    --speed-alt: 45s;     /* speed for the second row */
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg: #f7f9ff;
+      --card: #ffffff;
+      --text: #0b0f1f;
+      --muted: #4c567a;
+      --accent: #3b5bdb;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial;
+    background: radial-gradient(1200px 600px at 20% -10%, rgba(124,140,255,.18), transparent 60%),
+                radial-gradient(800px 500px at 100% 10%, rgba(59,91,219,.18), transparent 55%),
+                var(--bg);
+    color: var(--text);
+  }
+
+  .wrap{
+    max-width: 1200px;
+    margin: 60px auto;
+    padding: 0 16px;
+  }
+
+  h1{
+    text-align:center;
+    font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+    margin: 0 0 22px;
+    letter-spacing: .2px;
+  }
+  p.lead{
+    text-align:center;
+    color: var(--muted);
+    margin: 0 0 34px;
+  }
+
+  /* MARQUEE BASE */
+  .marquee{
+    overflow: hidden;
+    user-select: none;
+    mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+  .marquee__row{
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    align-items: center;
+    gap: var(--gap);
+    padding: 8px 0;
+    /* duplicate groups sit on one line */
+    white-space: nowrap;
+  }
+
+  /* animated groups */
+  .marquee__group{
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: var(--gap);
+    will-change: transform;
+    animation: scroll var(--speed) linear infinite;
+  }
+  .marquee--reverse .marquee__group{
+    animation-name: scroll-rev;
+    animation-duration: var(--speed-alt);
+  }
+
+  /* pause on hover (desktop) */
+  .marquee:hover .marquee__group{
+    animation-play-state: paused;
+  }
+
+  @keyframes scroll{
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); } /* move by half because we render 2 copies */
+  }
+  @keyframes scroll-rev{
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
+  }
+
+  /* CARD */
+  .card{
+    width: 280px;
+    background: color-mix(in oklab, var(--card), black 4%);
+    border: 1px solid color-mix(in oklab, var(--card), white 8%);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .card:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,.25);
+  }
+  .badge{
+    display:inline-block;
+    font-size: 12px;
+    color:#fff;
+    background: linear-gradient(135deg, var(--accent), #19c3e6);
+    padding: 6px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    letter-spacing: .3px;
+  }
+  .title{
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1.2;
+    margin: 6px 0 6px;
+  }
+  .desc{
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+    /* background-color: red; */
+    text-wrap: wrap;
+  }
+  .meta{
+    display:flex;
+    flex-wrap: wrap;
+    gap:8px;
+    margin-top:12px;
+  }
+  .chip{
+    border: 1px solid color-mix(in oklab, var(--card), white 18%);
+    color: var(--muted);
+    padding:6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  /* small helper controls (optional) */
+  .controls{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    align-items:center;
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .controls input[type="range"]{ width: 240px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Marquee Cards Carousel</h1>
+    <p class="lead">Continuous auto-scrolling cards. Hover to pause. Two rows, opposite directions.</p>
+
+    <!-- Row 1 -->
+    <div class="marquee" id="row1">
+      <div class="marquee__row">
+        <!-- group A -->
+        <div class="marquee__group" id="group1a">
+          <!-- repeatable cards -->
+          <article class="card">
+            <span class="badge">Project</span>
+            <h3 class="title">Animated Najm.AI Website</h3>
+            <p class="desc">Modern UI with custom cursor that smoothly follows the mouse for a playful, responsive feel.</p>
+            <div class="meta">
+              <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="badge">Project</span>
+            <h3 class="title">Personal Portfolio</h3>
+            <p class="desc">Light theme portfolio featuring projects, skills, and contact form with FormSubmit redirect.</p>
+            <div class="meta">
+              <span class="chip">HTML</span><span class="chip">Tailwind</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="badge">UI</span>
+            <h3 class="title">Notes App UI</h3>
+            <p class="desc">Clean card-based layout with search and tags for quick note organization.</p>
+            <div class="meta">
+              <span class="chip">CSS</span><span class="chip">JS</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="badge">App</span>
+            <h3 class="title">To-Do Manager</h3>
+            <p class="desc">Add, filter, and complete tasks with keyboard shortcuts and local storage sync.</p>
+            <div class="meta">
+              <span class="chip">React</span><span class="chip">Vite</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="badge">API</span>
+            <h3 class="title">Blog API</h3>
+            <p class="desc">Express + MongoDB API for posts, comments, and auth with JWT.</p>
+            <div class="meta">
+              <span class="chip">Node</span><span class="chip">Express</span><span class="chip">MongoDB</span>
+            </div>
+          </article>
+        </div>
+        <!-- group B (identical copy for seamless loop) -->
+        <div class="marquee__group" aria-hidden="true" id="group1b"></div>
+      </div>
+    </div>
+
+    <!-- Row 2 (reverse direction) -->
+    <div class="marquee marquee--reverse" id="row2" style="margin-top:22px">
+      <div class="marquee__row">
+        <div class="marquee__group" id="group2a">
+          <article class="card">
+            <span class="badge">UI</span>
+            <h3 class="title">Pricing Section</h3>
+            <p class="desc">Responsive tier cards with highlights, tooltips, and CTA emphasis.</p>
+            <div class="meta"><span class="chip">Tailwind</span></div>
+          </article>
+          <article class="card">
+            <span class="badge">Widget</span>
+            <h3 class="title">Weather Mini-App</h3>
+            <p class="desc">Fetches live data and shows hourly charts with graceful fallbacks.</p>
+            <div class="meta"><span class="chip">JS</span><span class="chip">API</span></div>
+          </article>
+          <article class="card">
+            <span class="badge">Layout</span>
+            <h3 class="title">Dashboard Shell</h3>
+            <p class="desc">Grid-based layout with sidebar, header, and responsive cards.</p>
+            <div class="meta"><span class="chip">HTML</span><span class="chip">CSS</span></div>
+          </article>
+          <article class="card">
+            <span class="badge">Effect</span>
+            <h3 class="title">Parallax Hero</h3>
+            <p class="desc">Layered depth effect using only CSS transforms and perspective.</p>
+            <div class="meta"><span class="chip">CSS</span></div>
+          </article>
+        </div>
+        <div class="marquee__group" aria-hidden="true" id="group2b"></div>
+      </div>
+    </div>
+
+    <!-- Optional speed control -->
+    <div class="controls" aria-hidden="true">
+      <span>Speed</span>
+      <input type="range" min="15" max="80" value="35" id="speedRange" />
+    </div>
+  </div>
+
+<script>
+  // Duplicate each group's content once to create a seamless 50% → 100% cycle
+  function cloneGroup(sourceId, targetId){
+    const src = document.getElementById(sourceId);
+    const dest = document.getElementById(targetId);
+    dest.innerHTML = src.innerHTML; // identical copy
+  }
+  cloneGroup('group1a','group1b');
+  cloneGroup('group2a','group2b');
+
+  // Optional: speed control via CSS variables
+  const range = document.getElementById('speedRange');
+  range?.addEventListener('input', (e)=>{
+    const v = e.target.value;
+    document.documentElement.style.setProperty('--speed', `${v}s`);
+    // keep the second row slightly different for a nice effect
+    const alt = Math.max(15, Math.min(80, (+v + 10)));
+    document.documentElement.style.setProperty('--speed-alt', `${alt}s`);
+  });
+</script>
+</body>
+</html>
